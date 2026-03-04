@@ -1,6 +1,10 @@
 using OpenAI;
 using OpenAI.Chat;
 using System.ClientModel;
+using System.Text.Json;
+
+var projectRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", ".."));
+Directory.SetCurrentDirectory(projectRoot);
 
 if (args.Length < 2 || args[0] != "-p")
 {
@@ -14,8 +18,11 @@ if (string.IsNullOrEmpty(prompt))
 	throw new Exception("Prompt must not be empty");
 }
 
+// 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
 var apiKey = Environment.GetEnvironmentVariable("OPENROUTER_API_KEY");
 var baseUrl = Environment.GetEnvironmentVariable("OPENROUTER_BASE_URL") ?? "https://openrouter.ai/api/v1";
+
+Console.WriteLine($"URL: {baseUrl}");
 
 if (string.IsNullOrEmpty(apiKey))
 {
@@ -50,15 +57,38 @@ var readFunctionTool = ChatTool.CreateFunctionTool
 var chatCompleteOptions = new ChatCompletionOptions();
 chatCompleteOptions.Tools.Add(readFunctionTool);
 
+// ChatToolCall
 ChatCompletion response = client.CompleteChat([new UserChatMessage(prompt)], chatCompleteOptions);
 
 if (response.Content == null || response.Content.Count == 0)
 {
-	throw new Exception("No choices in response");
+	var toolCall = response.ToolCalls[0];
+	var functionName = toolCall.FunctionName;
+	var arguments = toolCall.FunctionArguments;
+
+	if (functionName == "Read")
+	{
+		var argumentsDict = arguments.ToObjectFromJson<Dictionary<string, string>>();
+		var filePath = argumentsDict["file_path"];
+		var fileName = Path.GetFileName(filePath);
+		var foundFile = Directory.EnumerateFiles(projectRoot, fileName, SearchOption.AllDirectories).FirstOrDefault();
+
+		if (foundFile == null)
+		{
+			Console.Error.WriteLine($"File not found: {filePath}");
+			return 1;
+		}
+
+		var fileContents = File.ReadAllText(foundFile);
+		Console.WriteLine(fileContents);
+	}
+
+	// Finish the program below here
+	return 0;
 }
-
-// You can use print statements as follows for debugging, they'll be visible when running tests.
-Console.Error.WriteLine("Logs from your program will appear here!");
-
-// TODO: Uncomment the line below to pass the first stage
-Console.Write(response.Content[0].Text);
+else
+{
+	Console.Error.WriteLine("Logs from your program will appear here!");
+	Console.Write(response.Content[0].Text);
+	return 0;
+}
