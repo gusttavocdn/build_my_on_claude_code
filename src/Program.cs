@@ -4,14 +4,14 @@ using System.ClientModel;
 
 if (args.Length < 2 || args[0] != "-p")
 {
-    throw new Exception("Usage: program -p <prompt>");
+	throw new Exception("Usage: program -p <prompt>");
 }
 
 var prompt = args[1];
 
 if (string.IsNullOrEmpty(prompt))
 {
-    throw new Exception("Prompt must not be empty");
+	throw new Exception("Prompt must not be empty");
 }
 
 var apiKey = Environment.GetEnvironmentVariable("OPENROUTER_API_KEY");
@@ -19,22 +19,42 @@ var baseUrl = Environment.GetEnvironmentVariable("OPENROUTER_BASE_URL") ?? "http
 
 if (string.IsNullOrEmpty(apiKey))
 {
-    throw new Exception("OPENROUTER_API_KEY is not set");
+	throw new Exception("OPENROUTER_API_KEY is not set");
 }
 
-var client = new ChatClient(
-    model: "anthropic/claude-haiku-4.5",
-    credential: new ApiKeyCredential(apiKey),
-    options: new OpenAIClientOptions { Endpoint = new Uri(baseUrl) }
+var client = new ChatClient
+	(model: "anthropic/claude-haiku-4.5", credential: new ApiKeyCredential(apiKey), options: new OpenAIClientOptions { Endpoint = new Uri(baseUrl) });
+
+var readFunctionTool = ChatTool.CreateFunctionTool
+(
+	functionName: "Read",
+	functionDescription: "Read and return the contets of a file",
+	functionParameters: BinaryData.FromObjectAsJson
+	(
+		new
+		{
+			type = "object",
+			properties = new
+			{
+				file_path = new
+				{
+					type = "string",
+					description = "The path to the file to read"
+				}
+			},
+			required = new[] { "file_path" }
+		}
+	)
 );
 
-ChatCompletion response = client.CompleteChat(
-    [new UserChatMessage(prompt)]
-);
+var chatCompleteOptions = new ChatCompletionOptions();
+chatCompleteOptions.Tools.Add(readFunctionTool);
+
+ChatCompletion response = client.CompleteChat([new UserChatMessage(prompt)], chatCompleteOptions);
 
 if (response.Content == null || response.Content.Count == 0)
 {
-    throw new Exception("No choices in response");
+	throw new Exception("No choices in response");
 }
 
 // You can use print statements as follows for debugging, they'll be visible when running tests.
