@@ -22,7 +22,7 @@ if (string.IsNullOrEmpty(prompt))
 var apiKey = Environment.GetEnvironmentVariable("OPENROUTER_API_KEY");
 var baseUrl = Environment.GetEnvironmentVariable("OPENROUTER_BASE_URL") ?? "https://openrouter.ai/api/v1";
 
-Console.WriteLine($"URL: {baseUrl}");
+// Console.WriteLine($"URL: {baseUrl}");
 
 if (string.IsNullOrEmpty(apiKey))
 {
@@ -60,7 +60,7 @@ chatCompleteOptions.Tools.Add(readFunctionTool);
 // ChatToolCall
 ChatCompletion response = client.CompleteChat([new UserChatMessage(prompt)], chatCompleteOptions);
 
-if (response.Content == null || response.Content.Count == 0)
+if (response.ToolCalls.Count > 0)
 {
 	var toolCall = response.ToolCalls[0];
 	var functionName = toolCall.FunctionName;
