@@ -24,16 +24,16 @@ var settings = new AppSettings();
 services.AddSingleton(settings);
 services.AddSingleton(new ReadTool(projectRoot));
 services.AddSingleton(new WriteTool(projectRoot));
+services.AddSingleton<BashTool>();
 services.AddSingleton<ILlmClient, OpenRouterClient>();
-services.AddSingleton<ToolRegistry>
-(sp =>
-	{
-		var registry = new ToolRegistry();
-		registry.Register(sp.GetRequiredService<ReadTool>());
-		registry.Register(sp.GetRequiredService<WriteTool>());
-		return registry;
-	}
-);
+services.AddSingleton<ToolRegistry>(sp =>
+{
+	var registry = new ToolRegistry();
+	registry.Register(sp.GetRequiredService<ReadTool>());
+	registry.Register(sp.GetRequiredService<WriteTool>());
+	registry.Register(sp.GetRequiredService<BashTool>());
+	return registry;
+});
 services.AddSingleton<IAgentService, AgentService>();
 
 var provider = services.BuildServiceProvider();
