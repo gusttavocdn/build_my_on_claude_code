@@ -6,9 +6,9 @@ using CodeCrafters.ClaudeCode.Infrastructure.Configuration;
 using CodeCrafters.ClaudeCode.Infrastructure.Tools;
 using Microsoft.Extensions.DependencyInjection;
 
-var projectRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", ".."));
-Directory.SetCurrentDirectory(projectRoot);
-// var projectRoot = Directory.GetCurrentDirectory();
+// var projectRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", ".."));
+// Directory.SetCurrentDirectory(projectRoot);
+var projectRoot = Directory.GetCurrentDirectory();
 
 if (args.Length < 2 || args[0] != "-p")
 	throw new Exception("Usage: program -p <prompt>");
