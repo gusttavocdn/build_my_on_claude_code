@@ -28,11 +28,7 @@ public class OpenRouterClient : ILlmClient
 
 		foreach (var tool in tools)
 		{
-			options.Tools.Add
-			(
-				ChatTool.CreateFunctionTool
-					(functionName: tool.Name, functionDescription: tool.Description, functionParameters: BinaryData.FromObjectAsJson(tool.Parameters))
-			);
+			options.Tools.Add(ChatTool.CreateFunctionTool(tool.Name, tool.Description, BinaryData.FromObjectAsJson(tool.Parameters)));
 		}
 
 		ChatCompletion response = await _chatClient.CompleteChatAsync(messages, options);

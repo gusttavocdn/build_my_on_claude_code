@@ -2,10 +2,11 @@ using CodeCrafters.ClaudeCode.Domain.Tools;
 
 namespace CodeCrafters.ClaudeCode.Infrastructure.Tools;
 
-public class ReadFileTool(string projectRoot) : IAgentTool
+public class ReadTool(string projectRoot) : IAgentTool
 {
 	public string Name => "Read";
 	public string Description => "Read and return the contents of a file";
+
 	public object Parameters => new
 	{
 		type = "object",

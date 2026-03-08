@@ -6,9 +6,9 @@ using CodeCrafters.ClaudeCode.Infrastructure.Configuration;
 using CodeCrafters.ClaudeCode.Infrastructure.Tools;
 using Microsoft.Extensions.DependencyInjection;
 
-// var projectRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", ".."));
-// Directory.SetCurrentDirectory(projectRoot);
-var projectRoot = Directory.GetCurrentDirectory();
+var projectRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", ".."));
+Directory.SetCurrentDirectory(projectRoot);
+// var projectRoot = Directory.GetCurrentDirectory();
 
 if (args.Length < 2 || args[0] != "-p")
 	throw new Exception("Usage: program -p <prompt>");
@@ -22,13 +22,15 @@ var services = new ServiceCollection();
 
 var settings = new AppSettings();
 services.AddSingleton(settings);
-services.AddSingleton(new ReadFileTool(projectRoot));
+services.AddSingleton(new ReadTool(projectRoot));
+services.AddSingleton(new WriteTool(projectRoot));
 services.AddSingleton<ILlmClient, OpenRouterClient>();
 services.AddSingleton<ToolRegistry>
 (sp =>
 	{
 		var registry = new ToolRegistry();
-		registry.Register(sp.GetRequiredService<ReadFileTool>());
+		registry.Register(sp.GetRequiredService<ReadTool>());
+		registry.Register(sp.GetRequiredService<WriteTool>());
 		return registry;
 	}
 );
